@@ -18,19 +18,24 @@ other(o,x).
 
 % pretty print (optional)
 print_board([A,B,C,D,E,F,G,H,I]) :-
+
     format("~w ~w ~w~n~w ~w ~w~n~w ~w ~w~n", [A,B,C,D,E,F,G,H,I]).
 
-% ---------- winning lines ----------
-line(1,2,3). line(4,5,6). line(7,8,9).
-line(1,4,7). line(2,5,8). line(3,6,9).
-line(1,5,9). line(3,5,7).
+% win(+Board, +Player) using 0-based indices
+win(Board, Player) :-
+    winning_line(A,B,C),
+    nth0(A, Board, Player),
+    nth0(B, Board, Player),
+    nth0(C, Board, Player).
 
-% win(+Board, +Player)
-win(Board, P) :-
-    line(I,J,K),
-    nth1(I,Board,P),
-    nth1(J,Board,P),
-    nth1(K,Board,P).
+winning_line(0,1,2).
+winning_line(3,4,5).
+winning_line(6,7,8).
+winning_line(0,3,6).
+winning_line(1,4,7).
+winning_line(2,5,8).
+winning_line(0,4,8).
+winning_line(2,4,6).
 
 % full(+Board)
 full(Board) :- \+ member(e, Board).
@@ -54,17 +59,15 @@ replace([H|T], I, X, [H|R]) :-
     replace(T, I1, X, R).
 
 % playermove(Board, Player, NextBoard) holds if NextBoard results from placing Player in an empty cell.
-playermove(_Board, _Player, _NextBoard) :-
+playermove(Board, Player, NextBoard) :-
     empty_position(Board, Index),
     replace(Board, Index, Player, NextBoard).
 % ---------- TODO A2: terminal/1 and utility/2 and helpers ----------
-terminal(_Board) :-
+terminal(Board) :-
     win(Board, x).
-
-terminal(_Board) :-
+terminal(Board) :-
     win(Board, o).
-
-terminal(_Board) :-
+terminal(Board) :-
     \+ member(e, Board).
 
 win(Board, Player) :-
@@ -85,13 +88,11 @@ win(Board, Player) :-
     winning_line(0,4,8).
     winning_line(2,4,6).
 
-utility(_Board, _U) :-
-    win(Board, x).
-
-utility(_Board, _U) :-
-    win(Board, o).
-
-utility(_Board, _U) :-
+utility(Board, 1) :-
+    win(Board, x), !.
+utility(Board, -1) :-
+    win(Board, o), !.
+utility(Board, 0) :-
     \+ win(Board, x),
     \+ win(Board, o).
 
@@ -122,6 +123,17 @@ minimax_value(Board, Player, Value) :-
 
 % ---------- TODO A4: best_move/4 ----------
 % choose successor with best minimax value for Player
-best_move(_Board, _Player, _BestBoard, _BestValue) :-
-    % TODO
-    fail.
+best_move(Board, Player, BestBoard, BestValue) :-
+    findall((V,B2),
+            ( playermove(Board, Player, B2),
+              other(Player, P2),
+              minimax_value(B2, P2, V)
+            ),
+            VsBs),
+    ( Player == x ->
+        % Max player: choose maximum value
+        max_member((BestValue, BestBoard), VsBs);
+        
+        % Min player: choose minimum value
+        min_member((BestValue, BestBoard), VsBs)
+    ).
