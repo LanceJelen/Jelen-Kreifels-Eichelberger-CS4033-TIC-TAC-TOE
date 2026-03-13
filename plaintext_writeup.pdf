@@ -1,0 +1,19 @@
+TIC-TAC-TOE Prolog Write-up
+Lance Jelen: GitHub setup and move(), terminal(), utility() implementation
+Max Eichelberger: best_move() implementation
+Daniel Kreifels: Editing, Testing, write-up
+Questions:
+1.	Why is minimax optimal under the assumptions (deterministic, perfect information, zero-sum)?
+Tic-Tac-Toe is deterministic (no randomness or unpredictability), has perfect information (every possible state is knowable), and is a zero-sum game (an opponent’s best option is the one that is worst for you). Minimax finds the best options for play assuming a rational opponent and determines who can win from a given present state.
+2.	What does a minimax value mean “in words”?
+1 means you (the maximizer) will win, 0 means there will be a draw, -1 means the opponent (the minimized) will win (assuming two rational opponents, of course).
+3.	Why is minimax infeasible for large games like chess?
+Running minimax on an empty board on SWISH Prolog expanded 549946 nodes, taking a full 4.629s to run.
+Expansions:
+clear_count,
+minimax_value([x,x,e, o,o,e, e,e,e], x, V), get_count(N).	N = 157
+clear_count,
+minimax_value([x,x,e, o,o,e, x,e,o], x, V), get_count(N).	N = 11
+clear_count,
+minimax_value([e,e,e, e,e,e, e,e,e], x, V), get_count(N).	N = 549946
+
