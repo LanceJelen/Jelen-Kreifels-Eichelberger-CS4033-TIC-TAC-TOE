@@ -108,6 +108,9 @@ minimax_value(Board, Player, Value) :-
 % ---------- TODO A4: best_move/4 ----------
 % choose successor with best minimax value for Player
 best_move(Board, Player, BestBoard, BestValue) :-
+    clear_count,
+    inc_count,
+
     findall((V,B2),
             ( playermove(Board, Player, B2),
               other(Player, P2),
