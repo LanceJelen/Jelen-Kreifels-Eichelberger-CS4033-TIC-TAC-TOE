@@ -28,6 +28,7 @@ win(Board, Player) :-
     nth0(B, Board, Player),
     nth0(C, Board, Player).
 
+% Winning lines
 winning_line(0,1,2).
 winning_line(3,4,5).
 winning_line(6,7,8).
@@ -70,23 +71,6 @@ terminal(Board) :-
 terminal(Board) :-
     \+ member(e, Board).
 
-win(Board, Player) :-
-    winning_line(A,B,C),
-    nth0(A, Board,Player),
-    nth0(B, Board,Player),
-    nth0(C, Board,Player),
-
-% Winning lines
-    winning_line(0,1,2).
-    winning_line(3,4,5).
-    winning_line(6,7,8).
-
-    winning_line(0,3,6).
-    winning_line(1,4,7).
-    winning_line(2,5,8).
-
-    winning_line(0,4,8).
-    winning_line(2,4,6).
 
 utility(Board, 1) :-
     win(Board, x), !.
